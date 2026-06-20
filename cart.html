@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lahari Kanagala - Cart</title>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+background:#0d0d0d;
+color:white;
+padding:20px;
+padding-bottom:100px;
+}
+
+h1{
+text-align:center;
+color:#d4af37;
+margin-bottom:25px;
+}
+
+.cart-item{
+display:flex;
+gap:15px;
+background:#1a1a1a;
+padding:15px;
+border-radius:15px;
+margin-bottom:15px;
+align-items:center;
+border:1px solid #333;
+}
+
+.cart-item img{
+width:120px;
+height:120px;
+object-fit:cover;
+border-radius:10px;
+}
+
+.details{
+flex:1;
+}
+
+.details h3{
+margin-bottom:8px;
+}
+
+.price{
+color:#d4af37;
+font-size:20px;
+font-weight:bold;
+}
+
+.qty{
+display:flex;
+align-items:center;
+gap:10px;
+margin-top:10px;
+}
+
+.qty button{
+width:35px;
+height:35px;
+border:none;
+border-radius:6px;
+background:#d4af37;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.remove-btn{
+background:red;
+color:white;
+border:none;
+padding:10px 15px;
+border-radius:6px;
+cursor:pointer;
+margin-top:10px;
+}
+
+.order-btn{
+background:green;
+color:white;
+border:none;
+padding:10px 15px;
+border-radius:6px;
+cursor:pointer;
+margin-top:10px;
+margin-left:10px;
+}
+
+.total-box{
+background:#1a1a1a;
+padding:20px;
+border-radius:15px;
+margin-top:20px;
+border:1px solid #333;
+}
+
+.total-box h2{
+color:#d4af37;
+}
+
+.checkout-btn{
+width:100%;
+padding:15px;
+border:none;
+background:#d4af37;
+color:black;
+font-size:18px;
+font-weight:bold;
+border-radius:10px;
+cursor:pointer;
+margin-top:15px;
+}
+
+.continue-btn{
+width:100%;
+padding:15px;
+border:none;
+background:#333;
+color:white;
+font-size:16px;
+border-radius:10px;
+cursor:pointer;
+margin-top:10px;
+}
+
+.empty-cart{
+text-align:center;
+padding:50px;
+font-size:22px;
+color:#d4af37;
+}
+
+@media(max-width:768px){
+
+.cart-item{
+flex-direction:column;
+text-align:center;
+}
+
+.cart-item img{
+width:100%;
+height:250px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🛒 My Cart</h1>
+
+<div id="cartContainer"></div>
+
+<div class="total-box">
+
+<h2>Total : ₹<span id="total">0</span></h2>
+
+<button class="checkout-btn"
+onclick="checkout()">
+Proceed To Checkout
+</button>
+
+<button class="continue-btn"
+onclick="window.location.href='home.html'">
+Continue Shopping
+</button>
+
+</div>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function saveCart(){
+localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function renderCart(){
+
+const container =
+document.getElementById("cartContainer");
+
+const totalElement =
+document.getElementById("total");
+
+container.innerHTML="";
+
+let total=0;
+
+if(cart.length===0){
+
+container.innerHTML=`
+<div class="empty-cart">
+🛒 Your Cart Is Empty
+</div>
+`;
+
+totalElement.innerText="0";
+return;
+}
+
+cart.forEach((item,index)=>{
+
+if(!item.qty){
+item.qty=1;
+}
+
+let itemTotal =
+item.price * item.qty;
+
+total += itemTotal;
+
+container.innerHTML += `
+
+<div class="cart-item">
+
+<img src="${item.image}" alt="${item.name}">
+
+<div class="details">
+
+<h3>${item.name}</h3>
+
+<p class="price">
+₹${item.price}
+</p>
+
+<div class="qty">
+
+<button onclick="decreaseQty(${index})">-</button>
+
+<span>${item.qty}</span>
+
+<button onclick="increaseQty(${index})">+</button>
+
+</div>
+
+<p style="margin-top:10px;">
+Subtotal : ₹${itemTotal}
+</p>
+
+<button class="remove-btn"
+onclick="removeItem(${index})">
+Remove
+</button>
+
+<button class="order-btn"
+onclick="buyNow(${index})">
+Buy Now
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+totalElement.innerText = total;
+}
+
+function increaseQty(index){
+
+cart[index].qty++;
+
+saveCart();
+
+renderCart();
+}
+
+function decreaseQty(index){
+
+if(cart[index].qty > 1){
+
+cart[index].qty--;
+
+}else{
+
+cart.splice(index,1);
+}
+
+saveCart();
+
+renderCart();
+}
+
+function removeItem(index){
+
+cart.splice(index,1);
+
+saveCart();
+
+renderCart();
+}
+
+function buyNow(index){
+
+let singleProduct =
+[cart[index]];
+
+localStorage.setItem(
+"checkoutItems",
+JSON.stringify(singleProduct)
+);
+
+window.location.href =
+"orders.html";
+}
+
+function checkout(){
+
+if(cart.length===0){
+
+alert("Cart is Empty!");
+return;
+}
+
+localStorage.setItem(
+"checkoutItems",
+JSON.stringify(cart)
+);
+
+window.location.href =
+"orders.html";
+}
+
+renderCart();
+
+</script>
+
+</body>
+</html>
